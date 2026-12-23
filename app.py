@@ -307,26 +307,11 @@ with map_col:  # Наполняем левую колонку.
         if min_val < max_val:  # Легенда нужна, когда значения различаются.
             colormap.add_to(m)  # Показываем легенду при разных значениях индекса.
 
-        with control_col:  # Показываем управление отбором в правой панели.
-        threshold = st.slider(  # Создаём ползунок порога.
-            "Порог индекса",  # Подпись элемента на странице.
-            min_value=-1.0,  # Нижняя граница ползунка.
-            max_value=1.0,  # Верхняя граница ползунка.
-            value=0.20,  # Начальный порог: выделяет наиболее дефицитные зоны.
-            step=0.05,  # Шаг изменения порога.
-            key="low_index_threshold",  # Уникальный ключ ползунка.
-        )
-        low_cells = results_geo[results_geo["index_score"] < threshold]  # Строго меньше порога.
-        low_count = len(low_cells)  # Количество отобранных ячеек.
+        with control_col: threshold = st.slider("Порог индекса", -1.0, 1.0, 0.20, 0.05, key="low_index_threshold")
+        low_cells = results_geo[results_geo["index_score"] < threshold]
+        low_count = len(low_cells)
         st.caption(f"Ниже порога: {low_count} из {len(results_geo)}")
-
-    if not low_cells.empty:  # Добавляем слой, только если есть отобранные ячейки.
-        folium.GeoJson(  # Создаём слой выделенных контуров.
-            low_cells.to_json(),  # Передаём геометрию только отобранных ячеек.
-            name="Ячейки ниже порога",  # Название в переключателе карты.
-            style_function=lambda _: {"color": "#2c3e80", "weight": 4, "fill": False},  # Синий контур без заливки.
-            interactive=False,  # Сохраняем подсказки основного слоя.
-        ).add_to(m)  # Добавляем контуры на карту.
+        folium.GeoJson(low_cells.to_json(), name="Ячейки ниже порога", style_function=lambda _: {"color": "#2c3e80", "weight": 4, "fill": False}, interactive=False).add_to(m)
 
         folium.LayerControl().add_to(m)  # Переключатель слоёв.
         west, south, east, north = results_geo.total_bounds  # Получаем границы гексагонального слоя.
